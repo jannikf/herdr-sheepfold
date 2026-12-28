@@ -1,0 +1,49 @@
+#!/bin/bash
+# Sheepfold, a layout for the Herdr desktop app.
+#   ./sheepfold install   puts this repo's version into Herdr (what it replaces is backed up first)
+#   ./sheepfold update    fetches the latest version from GitHub, then installs it
+#   ./sheepfold save      copies what is in Herdr now into this repo, to commit and push
+set -euo pipefail
+cd "$(dirname "$0")"
+REPO=$PWD HOME_DIR=${HERDR_APP_HOME:-$HOME/.config/herdr-app}
+MODS=(my-appearance my-chrome my-spaces my-tabs my-usage)
+THEMES=({indigo,meadow,harbor,clay}-{light,dark})
+# Files Herdr writes into every mod: not ours.
+SKIP=(--exclude gpui-kit.d.ts --exclude herdr.d.ts --exclude jsconfig.json --exclude .DS_Store)
+
+copy() { # from, to (both folders holding layouts/, themes/ and mods/)
+  mkdir -p "$2/layouts" "$2/themes" "$2/mods"
+  for t in "${THEMES[@]}"; do cp "$1/themes/$t.json" "$2/themes/$t.json"; done
+  for m in "${MODS[@]}"; do rsync -a --delete "${SKIP[@]}" "$1/mods/$m/" "$2/mods/$m/"; done
+  cp "$1/layouts/sheepfold.png" "$2/layouts/sheepfold.png"
+  cp "$1/layouts/sheepfold.json" "$2/layouts/sheepfold.json" # last: it uses all of the above
+}
+
+install() {
+  [ -d "$HOME_DIR/layouts" ] || { echo "Herdr's folder isn't at $HOME_DIR: open the Herdr app once, then try again." >&2; exit 1; }
+  local old="$HOME_DIR/backups/sheepfold-$(date +%Y-%m-%d-%H%M%S)" f
+  mkdir -p "$old"
+  for f in keys.json layouts/sheepfold.json layouts/sheepfold.png "${THEMES[@]/#/themes/}" "${MODS[@]/#/mods/}"; do
+    case $f in themes/*) f=$f.json ;; esac
+    if [ -e "$HOME_DIR/$f" ]; then mkdir -p "$old/$(dirname "$f")"; rsync -a "${SKIP[@]}" "$HOME_DIR/$f" "$old/$(dirname "$f")/"; fi
+  done
+  copy "$REPO" "$HOME_DIR"
+  python3 -I - "$HOME_DIR/keys.json" "$REPO/keys.json" <<'PY'
+import json, os, sys
+file, ours = sys.argv[1], json.load(open(sys.argv[2]))
+keys = json.load(open(file)) if os.path.exists(file) else {}
+if any(keys.get(k) != v for k, v in ours.items()):
+    keys.update(ours)
+    with open(file + ".new", "w") as f: json.dump(keys, f, indent=2, ensure_ascii=False)
+    os.replace(file + ".new", file)
+PY
+  echo "Installed. What it replaced is in $old"
+  echo "Pick Sheepfold in Herdr's Settings, or run: herdr-app do layout.switch '{\"name\":\"sheepfold\"}'"
+}
+
+case ${1:-} in
+  install) install ;;
+  update) git pull --ff-only && exec ./sheepfold install ;;
+  save) copy "$HOME_DIR" "$REPO"; git status --short ;;
+  *) sed -n '2,5s/^# \{0,1\}//p' sheepfold; exit 1 ;;
+esac

@@ -1,0 +1,13 @@
+Sheepfold
+Copyright 2026 jannikf
+
+my-spaces, my-tabs and my-chrome started from the `spaces`, `tabs` and `workspace-chrome` mods that
+ship with the Herdr desktop app (https://github.com/herdrdev/herdr-app), Apache License 2.0.
+
+my-appearance started from the `naps` mod in https://github.com/kimmojae/herdr-mods,
+Copyright 2026 kimmojae, Apache License 2.0. Its sun and moon icons are from Lucide
+(https://lucide.dev), Copyright (c) Lucide Contributors, ISC License.
+
+my-usage asks Claude Code and Codex for their limits the way `agent-usage` in
+https://github.com/kimmojae/herdr-mods does (Apache License 2.0), which credits
+jmalicki/herdr-mod-ai-usage and nozikov/herdr-usage-limits (MIT).
