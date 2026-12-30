@@ -148,7 +148,8 @@ Main commands run: `space.select`, `space.new`, `space.move`, `pane.focus`, `tab
   minutes. Neither sends a prompt.
 - Only with scheduled tasks on: `claude -p` once an hour, on Haiku, allowed one tool (`RemoteTrigger`, list) and one turn.
   The answer is read from the tool's result in the stream, not from the model.
-- `find-icon.sh` looks for an app icon, `apple-touch-icon`, `icon.svg`, favicon or logo in the project;
+- `find-icon.sh` looks for an app icon, the icons named in `index.html` or the web manifest (whatever the files are
+  called), `apple-touch-icon`, `icon.svg`, favicon or logo in the project;
   `osascript` runs `make-icon.js`, which trims it, makes it 128 px and picks its main colour.
 - `open`, for links.
 
